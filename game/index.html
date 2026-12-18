@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perihelion Post — Clockwork Calendar Campaign, Combo Conjunctions &amp; Comet Draft</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body { width: 100%; height: 100%; background: #070b1d; overflow: hidden;
+    font-family: "Trebuchet MS", Verdana, system-ui, sans-serif; color: #f4ecd8; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 800px;
+    transform-origin: center center; overflow: hidden; border-radius: 10px;
+    background:
+      radial-gradient(900px 500px at 22% -10%, #2b3a7d 0%, transparent 60%),
+      radial-gradient(800px 520px at 88% 110%, #4a2158 0%, transparent 55%),
+      linear-gradient(160deg, #101736 0%, #0a0f2b 55%, #070b1d 100%);
+    box-shadow: 0 0 0 3px #c9a24b, 0 24px 70px rgba(0,0,0,.7); }
+  .stars { position: absolute; inset: 0; pointer-events: none; opacity: .8; }
+  /* ---------- top bar : SOLAR_CONDITION banner + COMBO_CONJUNCTION meter ---------- */
+  #topbar { position: relative; height: 54px; display: flex; align-items: center; gap: 14px;
+    padding: 6px 16px; background: linear-gradient(180deg, rgba(20,26,64,.95), rgba(12,16,44,.92));
+    border-bottom: 2px solid #c9a24b; z-index: 5; }
+  #topbar .logo { font-family: Georgia, "Times New Roman", serif; font-weight: bold;
+    font-size: 21px; letter-spacing: 1.5px; color: #ffd97a; white-space: nowrap; }
+  #solar-banner { flex: 1; text-align: center; background: linear-gradient(90deg,#5a2d12,#8a4b16,#5a2d12);
+    border: 2px solid #ffb347; border-radius: 999px; padding: 5px 18px; font-size: 16px;
+    font-weight: bold; color: #ffe9c4; text-shadow: 0 1px 2px #000; white-space: nowrap; overflow: hidden; }
+  #solar-banner b { color: #ffd97a; letter-spacing: 1px; }
+  #combo-meter { display: flex; align-items: center; gap: 7px; background: #141a42;
+    border: 2px solid #6f7fd6; border-radius: 999px; padding: 4px 14px 4px 12px; white-space: nowrap; }
+  #combo-meter .lbl { font-size: 13px; font-weight: bold; letter-spacing: 1px; color: #aebfff; }
+  #combo-meter .pip { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #6f7fd6;
+    background: #232a5e; display: grid; place-items: center; font-size: 12px; font-weight: bold; color: #8fa2ff; }
+  #combo-meter .pip.on { background: radial-gradient(circle at 35% 30%, #fff3b0, #ffb347 70%);
+    border-color: #ffd97a; color: #5a2d12; box-shadow: 0 0 12px #ffb347; }
+  #combo-meter .mult { font-size: 24px; font-weight: bold; color: #ffd97a; min-width: 44px; }
+  #turn-chip { font-size: 15px; font-weight: bold; background: #141a42; border: 2px solid #6f7fd6;
+    border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
+  /* ---------- layout ---------- */
+  #layout { position: relative; display: flex; height: 746px; z-index: 2; }
+  #table { flex: 1; display: flex; flex-direction: column; padding: 8px 10px 8px 14px; gap: 6px; min-width: 0; }
+  #sidebar { width: 252px; flex: none; display: flex; flex-direction: column; gap: 8px;
+    padding: 10px 12px 10px 4px; }
+  .panel { background: rgba(16,21,54,.88); border: 2px solid #46539e; border-radius: 12px; padding: 9px 11px; }
+  .panel h3 { font-size: 13px; letter-spacing: 2px; color: #aebfff; margin-bottom: 6px; }
+  /* rival strip */
+  #rival-strip { display: flex; align-items: center; gap: 14px; height: 96px; }
+  .portrait { width: 88px; height: 88px; flex: none; border-radius: 14px; overflow: hidden;
+    border: 3px solid #c9a24b; background: #1b2350; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  .portrait svg { width: 100%; height: 100%; display: block; }
+  .hero-meta { min-width: 300px; }
+  .hero-name { font-family: Georgia, serif; font-size: 25px; font-weight: bold; color: #fff3d6;
+    text-shadow: 0 2px 3px #000; line-height: 1.1; }
+  .hero-sub { font-size: 14px; color: #aebfff; margin: 2px 0 6px; }
+  .hpbar { width: 300px; height: 22px; background: #2a0f1c; border: 2px solid #00000088;
+    border-radius: 999px; overflow: hidden; position: relative; }
+  .hpbar .fill { height: 100%; background: linear-gradient(90deg,#d6455b,#ff7a59); transition: width .45s; }
+  .hpbar .fill.good { background: linear-gradient(90deg,#2e9e6b,#7be495); }
+  .hpbar span { position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 15px; font-weight: bold; color: #fff; text-shadow: 0 1px 3px #000; }
+  #rival-hand-wrap { margin-left: auto; text-align: right; }
+  #rival-hand-wrap .lbl { font-size: 12px; font-weight: bold; letter-spacing: 1.5px; color: #ffd97a; margin-bottom: 3px; }
+  #rival-hand { display: flex; gap: 6px; justify-content: flex-end; }
+  /* boards */
+  .board { height: 158px; display: flex; align-items: center; justify-content: center; gap: 12px;
+    border-radius: 16px; position: relative; padding: 6px 10px; }
+  #rival-board { background: linear-gradient(180deg, rgba(122,32,54,.34), rgba(60,16,40,.34));
+    border: 2px dashed rgba(255,138,138,.45); }
+  #player-board { background: linear-gradient(180deg, rgba(24,90,80,.34), rgba(12,50,60,.34));
+    border: 2px dashed rgba(123,228,149,.45); }
+  .board .empty { font-size: 17px; color: #cfd8ff; opacity: .75; font-style: italic; }
+  .board-tag { position: absolute; left: 12px; top: 6px; font-size: 12px; font-weight: bold;
+    letter-spacing: 2px; color: #cfd8ff; opacity: .85; }
+  /* middle strip */
+  #mid-strip { height: 46px; display: flex; align-items: center; gap: 16px; padding: 0 6px; }
+  #player-meta { display: flex; align-items: center; gap: 12px; }
+  #player-meta .portrait { width: 44px; height: 44px; border-width: 2px; border-radius: 10px; }
+  #player-name { font-family: Georgia, serif; font-size: 20px; font-weight: bold; color: #fff3d6; white-space: nowrap; }
+  #energy { display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: bold; color: #ffe9c4; }
+  #energy .orb { width: 19px; height: 19px; border-radius: 50%; border: 2px solid #c9a24b; background: #2a2450; }
+  #energy .orb.on { background: radial-gradient(circle at 35% 30%, #fff3b0, #ffb347 72%); box-shadow: 0 0 9px #ffb347; }
+  #prompt { flex: 1; text-align: center; font-size: 18px; font-weight: bold; color: #ffd97a;
+    text-shadow: 0 1px 3px #000; }
+  /* hand */
+  #hand-wrap { height: 228px; }
+  #hand-lbl { font-size: 12px; font-weight: bold; letter-spacing: 2px; color: #ffd97a; margin: 0 0 4px 4px; }
+  #hand { display: flex; gap: 10px; justify-content: center; }
+  /* ---------- cards ---------- */
+  .card { position: relative; width: 156px; height: 214px; flex: none; border-radius: 14px;
+    background: linear-gradient(170deg, #fdf6df, #f0dfae 70%, #e4cb8c); color: #2b1d08;
+    border: 4px solid #8a8fa8; box-shadow: 0 8px 20px rgba(0,0,0,.55);
+    display: flex; flex-direction: column; padding: 6px 7px 7px; cursor: pointer;
+    transition: transform .15s, box-shadow .15s; }
+  .card:hover { transform: translateY(-10px) scale(1.04); z-index: 6; }
+  .card.unplayable { filter: saturate(.45) brightness(.82); }
+  .card.selected { outline: 4px solid #ffd97a; transform: translateY(-12px) scale(1.05); z-index: 7;
+    box-shadow: 0 0 26px #ffb347; }
+  .card.hint-glow { outline: 4px solid #7be495; box-shadow: 0 0 26px #2e9e6b; }
+  .card.rarity-rare { border-color: #3f8cff; box-shadow: 0 8px 20px rgba(0,0,0,.55), 0 0 14px rgba(63,140,255,.65); }
+  .card.rarity-epic { border-color: #a259ff; box-shadow: 0 8px 20px rgba(0,0,0,.55), 0 0 16px rgba(162,89,255,.7); }
+  .card.rarity-legendary { border-color: #ffb347;
+    box-shadow: 0 8px 20px rgba(0,0,0,.55), 0 0 22px rgba(255,179,71,.9); }
+  .card .chead { display: flex; align-items: flex-start; gap: 5px; min-height: 34px; }
+  .cost { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center;
+    font-size: 21px; font-weight: bold; color: #fff; text-shadow: 0 1px 2px #000;
+    background: radial-gradient(circle at 35% 30%, #7ec8ff, #1d5fd6 72%); border: 2px solid #0d2c66; }
+  .cname { font-family: Georgia, serif; font-size: 16.5px; font-weight: bold; line-height: 1.08; padding-top: 2px; }
+  .cart { height: 82px; border-radius: 9px; overflow: hidden; border: 2px solid #2b1d0855; margin: 3px 0 4px; }
+  .cart svg { width: 100%; height: 100%; display: block; }
+  .cfam { display: flex; justify-content: space-between; align-items: center; font-size: 10px; gap:3px; letter-spacing:0;
+    font-weight: bold; letter-spacing: .6px; }
+  .cfam .fam { padding: 1px 5px; white-space:nowrap; border-radius: 999px; color: #fff; text-shadow: 0 1px 1px #0008; }
+  .cfam .rar { text-transform: uppercase; color: #6b4e12; white-space:nowrap; }
+  .ctext { font-size: 12.5px; line-height: 1.22; margin-top: 3px; color: #43300d; flex: 1; }
+  .ctext b { color: #7a2d12; }
+  .cstats { display: flex; justify-content: space-between; align-items: flex-end; }
+  .stat { display: flex; align-items: center; gap: 3px; font-size: 27px; font-weight: bold; line-height: 1; }
+  .stat .ico { font-size: 19px; }
+  .stat.atk { color: #b3540e; } .stat.hp { color: #b81f3e; }
+  .stat .cap { font-size: 10px; letter-spacing: 1px; color: #6b4e12; }
+  /* board units (compact) */
+  .unit { position: relative; width: 112px; height: 146px; flex: none; border-radius: 12px;
+    background: linear-gradient(170deg, #fdf6df, #ecd9a4); color: #2b1d08; border: 4px solid #8a8fa8;
+    box-shadow: 0 6px 16px rgba(0,0,0,.55); padding: 4px 5px 5px; display: flex; flex-direction: column;
+    transition: transform .15s, box-shadow .15s; }
+  .unit.rarity-rare { border-color: #3f8cff; } .unit.rarity-epic { border-color: #a259ff; }
+  .unit.rarity-legendary { border-color: #ffb347; box-shadow: 0 6px 16px rgba(0,0,0,.55), 0 0 18px rgba(255,179,71,.85); }
+  .unit .uname { padding-right: 16px; font-family: Georgia, serif; font-size: 13px; font-weight: bold; line-height: 1.05; min-height: 29px; }
+  .unit .cart { height: 58px; margin: 2px 0; }
+  .unit .cstats .stat { font-size: 24px; }
+  .unit.ready { cursor: pointer; box-shadow: 0 0 0 3px #7be495, 0 6px 16px rgba(0,0,0,.55); }
+  .unit.attacker { outline: 4px solid #ffd97a; transform: translateY(-6px) scale(1.05); }
+  .unit.targetable { cursor: crosshair; box-shadow: 0 0 0 4px #ff5b5b, 0 6px 16px rgba(0,0,0,.55); }
+  .unit .badges { position: absolute; top: -11px; right: -7px; display: flex; gap: 3px; z-index: 3; }
+  .badge-ico { width: 25px; height: 25px; color:#ffd97a; font-weight:bold; border-radius: 50%; display: grid; place-items: center;
+    font-size: 14px; background: #141a42; border: 2px solid #ffd97a; box-shadow: 0 2px 6px #000a; }
+  .dmg-num { position: absolute; z-index: 9; font-size: 34px; font-weight: bold; color: #ffdf5b;
+    text-shadow: 0 2px 0 #7a1d12, 0 3px 8px #000; pointer-events: none; animation: floatUp 1.15s ease-out forwards; }
+  .dmg-num.heal { color: #7be495; text-shadow: 0 2px 0 #14532d, 0 3px 8px #000; }
+  @keyframes floatUp { 0% { transform: translateY(0) scale(.7); opacity: 0; }
+    18% { opacity: 1; transform: translateY(-8px) scale(1.15); }
+    100% { transform: translateY(-52px) scale(1); opacity: 0; } }
+  .dmg-static { animation: none; opacity: 1; }
+  /* mini rival hand cards (face-up) */
+  .mini { width: 66px; height: 88px; border-radius: 9px; background: linear-gradient(170deg,#fdf6df,#ecd9a4);
+    color: #2b1d08; border: 3px solid #8a8fa8; padding: 3px 4px; position: relative; flex: none;
+    box-shadow: 0 4px 10px rgba(0,0,0,.5); }
+  .mini.rarity-rare { border-color: #3f8cff; } .mini.rarity-epic { border-color: #a259ff; }
+  .mini.rarity-legendary { border-color: #ffb347; }
+  .mini .mname { padding-left: 13px; font-size: 10px; font-weight: bold; line-height: 1.05; min-height: 23px; font-family: Georgia, serif; }
+  .mini .cart { height: 30px; margin: 1px 0; border-radius: 5px; }
+  .mini .mstats { display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; }
+  .mini .mcost { position: absolute; top: -8px; left: -8px; width: 23px; height: 23px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 14px; font-weight: bold; color: #fff;
+    background: radial-gradient(circle at 35% 30%, #7ec8ff, #1d5fd6 72%); border: 2px solid #0d2c66; }
+  /* sidebar widgets */
+  .ladder-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; font-size: 14px; }
+  .ladder-row.now { background: #2a2f66; outline: 2px solid #ffd97a; font-weight: bold; }
+  .ladder-row.done { opacity: .62; } .ladder-row .tick { margin-left: auto; font-weight: bold; }
+  .counts { display: flex; gap: 8px; }
+  .count-box { flex: 1; text-align: center; background: #1b2350; border: 2px solid #46539e;
+    border-radius: 10px; padding: 5px 2px; }
+  .count-box .n { font-size: 24px; font-weight: bold; color: #ffd97a; line-height: 1; }
+  .count-box .t { font-size: 11px; letter-spacing: 1px; color: #aebfff; font-weight: bold; }
+  button { font-family: inherit; cursor: pointer; border-radius: 12px; font-weight: bold;
+    border: 2px solid #00000066; transition: transform .1s, filter .1s; }
+  button:hover { filter: brightness(1.12); } button:active { transform: scale(.97); }
+  #hint-btn { width: 100%; padding: 10px; font-size: 17px; color: #0d2c1a;
+    background: linear-gradient(180deg,#a7f3c0,#57c97e); }
+  #hint-text { font-size: 14.5px; line-height: 1.35; color: #d9ffe4; min-height: 40px; margin-top: 7px; }
+  #log { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  #log-lines { font-size: 13.5px; line-height: 1.42; color: #cfd8ff; }
+  #log-lines div { border-top: 1px solid #ffffff14; padding: 2.5px 0; }
+  #log-lines b { color: #ffd97a; }
+  #end-turn { width: 100%; padding: 15px; font-size: 21px; letter-spacing: 1px; color: #3a1e04;
+    background: linear-gradient(180deg,#ffe29a,#ffb347); box-shadow: 0 6px 18px rgba(255,179,71,.35); }
+  #end-turn:disabled { filter: grayscale(.7) brightness(.7); cursor: default; }
+  .keys { font-size: 12px; color: #8fa2ff; text-align: center; line-height: 1.5; }
+  .keys b { color: #cfd8ff; background: #232a5e; border: 1px solid #46539e; border-radius: 4px; padding: 0 5px; }
+  /* ---------- overlays : title / draft / victory / defeat ---------- */
+  .overlay { position: absolute; inset: 0; z-index: 20; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 14px; padding: 34px 60px; text-align: center;
+    background: radial-gradient(1000px 620px at 50% 8%, rgba(30,40,96,.985), rgba(7,11,29,.99) 75%); }
+  .overlay.show { display: flex; }
+  .game-title { font-family: Georgia, serif; font-size: 76px; font-weight: bold; letter-spacing: 3px;
+    color: #ffd97a; text-shadow: 0 4px 0 #7a4b12, 0 10px 34px #000; line-height: 1; }
+  .game-sub { font-size: 21px; color: #cfd8ff; max-width: 900px; line-height: 1.4; }
+  .game-sub b { color: #ffd97a; }
+  .big-btn { padding: 15px 44px; font-size: 23px; color: #3a1e04; letter-spacing: 1px;
+    background: linear-gradient(180deg,#ffe29a,#ffb347); box-shadow: 0 8px 24px rgba(255,179,71,.4); }
+  .ghost-btn { padding: 12px 30px; font-size: 18px; color: #cfd8ff; background: #1b2350; border-color: #46539e; }
+  .btn-row { display: flex; gap: 16px; align-items: center; }
+  .ladder-cards { display: flex; gap: 18px; }
+  .ladder-card { width: 300px; background: rgba(16,21,54,.92); border: 3px solid #46539e;
+    border-radius: 16px; padding: 14px; text-align: center; }
+  .ladder-card .portrait { width: 104px; height: 104px; margin: 0 auto 8px; }
+  .ladder-card .step { font-size: 13px; font-weight: bold; letter-spacing: 2px; color: #aebfff; }
+  .ladder-card .rname { font-family: Georgia, serif; font-size: 22px; font-weight: bold; color: #fff3d6; margin: 3px 0; }
+  .ladder-card .rdesc { font-size: 14.5px; color: #cfd8ff; line-height: 1.35; }
+  .ladder-card .rhp { margin-top: 7px; font-size: 16px; font-weight: bold; color: #ff8a8a; }
+  .overlay h2 { font-family: Georgia, serif; font-size: 54px; color: #ffd97a;
+    text-shadow: 0 3px 0 #7a4b12, 0 8px 28px #000; line-height: 1.05; }
+  .overlay h2.defeat { color: #ff8a8a; text-shadow: 0 3px 0 #5c1220, 0 8px 28px #000; }
+  .draft-row { display: flex; gap: 26px; }
+  .draft-row .card { width: 196px; height: 270px; padding: 9px 10px; }
+  .draft-row .card .cart { height: 104px; }
+  .draft-row .card .cname { font-size: 20px; }
+  .draft-row .card .ctext { font-size: 15px; }
+  .draft-row .card .stat { font-size: 34px; }
+  .stats-row { display: flex; gap: 16px; }
+  .stat-box { background: rgba(16,21,54,.92); border: 2px solid #46539e; border-radius: 14px;
+    padding: 12px 26px; min-width: 150px; }
+  .stat-box .n { font-size: 38px; font-weight: bold; color: #ffd97a; line-height: 1.05; }
+  .stat-box .t { font-size: 13px; letter-spacing: 1.5px; color: #aebfff; font-weight: bold; }
+  .howto { display: flex; gap: 14px; max-width: 1080px; }
+  .howto .panel { flex: 1; text-align: left; font-size: 15.5px; line-height: 1.45; color: #e6ebff; }
+  .howto h3 { font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg class="stars" id="starfield" width="1280" height="800" viewBox="0 0 1280 800"></svg>
+
+  <div id="topbar">
+    <div class="logo">✉ PERIHELION POST</div>
+    <div id="solar-banner">☀ <b>SOLAR CONDITION</b> · <span id="solar-text">—</span></div>
+    <div id="combo-meter" title="Combo Conjunction: each extra card played this turn raises your damage">
+      <span class="lbl">COMBO<br>CONJUNCTION</span>
+      <span class="pip" id="pip1">1</span><span class="pip" id="pip2">2</span><span class="pip" id="pip3">3</span>
+      <span class="mult" id="combo-mult">×1</span>
+    </div>
+    <div id="turn-chip">TURN 1</div>
+  </div>
+
+  <div id="layout">
+    <div id="table">
+      <div id="rival-strip">
+        <div class="portrait" id="rival-portrait"></div>
+        <div class="hero-meta">
+          <div class="hero-name" id="rival-name">—</div>
+          <div class="hero-sub" id="rival-sub">—</div>
+          <div class="hpbar"><div class="fill" id="rival-hp-fill"></div><span id="rival-hp-text">—</span></div>
+        </div>
+        <div id="rival-hand-wrap">
+          <div class="lbl">RIVAL HAND · FACE-UP</div>
+          <div id="rival-hand"></div>
+        </div>
+      </div>
+
+      <div class="board" id="rival-board"><span class="board-tag">RIVAL ORBIT</span></div>
+
+      <div id="mid-strip">
+        <div id="player-meta">
+          <div class="portrait" id="player-portrait"></div>
+          <div>
+            <div id="player-name">You · Junior Astronomer</div>
+            <div class="hpbar" style="width:230px;height:19px"><div class="fill good" id="player-hp-fill"></div><span id="player-hp-text" style="font-size:13px">—</span></div>
+          </div>
+          <div id="energy" title="Postage energy"></div>
+        </div>
+        <div id="prompt">Play a card, then attack!</div>
+      </div>
+
+      <div class="board" id="player-board"><span class="board-tag">YOUR ORBIT</span></div>
+
+      <div id="hand-wrap">
+        <div id="hand-lbl">YOUR HAND · click a card to play it (keys 1–5) · click a glowing unit, then its target</div>
+        <div id="hand"></div>
+      </div>
+    </div>
+
+    <div id="sidebar">
+      <div class="panel"><h3>✦ CAMPAIGN LADDER</h3><div id="ladder"></div></div>
+      <div class="counts">
+        <div class="count-box"><div class="n" id="deck-count">0</div><div class="t">✉ DECK</div></div>
+        <div class="count-box"><div class="n" id="discard-count">0</div><div class="t">✕ DISCARD</div></div>
+        <div class="count-box"><div class="n" id="rival-deck-count">0</div><div class="t">RIVAL DECK</div></div>
+      </div>
+      <div class="panel">
+        <button id="hint-btn">★ HINT ENGINE (H)</button>
+        <div id="hint-text">Stuck? The Hint Engine reads the whole sky and suggests your best move.</div>
+      </div>
+      <div class="panel" id="log"><h3>☰ POST LOG</h3><div id="log-lines"></div></div>
+      <button id="end-turn">END TURN ⏭ (Space)</button>
+      <div class="keys"><b>1–5</b> play card · <b>H</b> hint · <b>Space</b> end turn · <b>Esc</b> cancel</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ov-title"></div>
+  <div class="overlay" id="ov-draft"></div>
+  <div class="overlay" id="ov-end"></div>
+</div>
+<script>
+"use strict";
+/* =====================================================================
+   PERIHELION POST — Clockwork Calendar Campaign, Combo Conjunctions
+   & Comet Draft. A complete original card game, static files, no network.
+   You are the Junior Astronomer of the Perihelion Post: deliver comet-mail
+   across a clockwork calendar, out-posting three rival postmasters.
+   ===================================================================== */
+
+/* ---------- FAMILIES (suits) ---------- */
+const FAMILIES = [
+  { id: "comet",   name: "COMETS",   icon: "☄", color: "#0e7fa8", sky: ["#0b3d66", "#1273a8"], glow: "#7ee7ff" },
+  { id: "orrery",  name: "ORRERY",   icon: "⚙", color: "#a85e0e", sky: ["#4a2a08", "#96600f"], glow: "#ffd97a" },
+  { id: "zodiac",  name: "ZODIAC",   icon: "✶", color: "#5b3ea8", sky: ["#2a1a5e", "#5b3ea8"], glow: "#c9a7ff" },
+  { id: "eclipse", name: "ECLIPSE",  icon: "◐", color: "#a81e4a", sky: ["#4a0e2a", "#8f1d4e"], glow: "#ff9ec4" },
+];
+const RARITIES = ["common", "rare", "epic", "legendary"];
+
+/* ---------- CARD_POOL: 44 unique cards, 11 per family ----------
+   [name, family, cost, ATK, HP, rarity, keyword, motif, flavour-rule]
+   Keywords: rush = attack at once · guard = must be attacked first ·
+   shield = ignores first hit · blast N = N damage to rival on play ·
+   draw = draw a card · mend N = heal your hero N · surge = +1 energy. */
+const CARD_POOL = [
+  // COMETS — fast, fragile, blast
+  ["Halley's Postman",0,1,2,1,"common","rush","comet","<b>Rush.</b> Delivers before dawn."],
+  ["Tailwind Courier",0,1,1,2,"common","draw","comet","<b>Draw</b> a card."],
+  ["Ice-Mule Express",0,2,3,2,"common","rush","mule","<b>Rush.</b> Stubborn, frozen, punctual."],
+  ["Perihelion Parcel",0,2,2,3,"common","blast1","parcel","<b>Blast 1</b> to the rival postmaster."],
+  ["Sungrazer Scout",0,3,4,2,"rare","rush","comet","<b>Rush.</b> Skims the sun for speed."],
+  ["Frozen Stampede",0,3,3,4,"rare","shield","mule","<b>Shield.</b> Ignores the first hit."],
+  ["Comet-Tail Lancer",0,4,5,3,"rare","rush","lancer","<b>Rush.</b>"],
+  ["Ion-Storm Mailbag",0,4,4,5,"epic","blast2","parcel","<b>Blast 2</b> to the rival postmaster."],
+  ["Twin-Tailed Herald",0,5,6,5,"epic","draw","comet","<b>Draw</b> a card."],
+  ["Great Comet of 1811",0,7,8,7,"legendary","blast3","comet","<b>Blast 3.</b> The whole sky watches."],
+  ["Aphelion Drifter",0,6,5,8,"epic","shield","planet","<b>Shield.</b> Slow, cold, immovable."],
+  // ORRERY — brass gears, guards, energy
+  ["Brass Cog Acolyte",1,1,1,3,"common","guard","gear","<b>Guard.</b> Attack this first."],
+  ["Calendar Winder",1,2,2,3,"common","surge","gear","<b>Surge:</b> +1 energy this turn."],
+  ["Leap-Year Tortoise",1,2,1,6,"common","guard","tortoise","<b>Guard.</b> Arrives every 4 years."],
+  ["Gearbox Golem",1,3,3,5,"common","","golem","Wound up and ready."],
+  ["Astrolabe Artificer",1,3,2,4,"rare","draw","astrolabe","<b>Draw</b> a card."],
+  ["Pendulum Knight",1,4,4,5,"rare","guard","knight","<b>Guard.</b> Swings on schedule."],
+  ["Orrery Engine",1,4,3,6,"rare","surge","orrery","<b>Surge:</b> +1 energy this turn."],
+  ["Equinox Sentinel",1,5,5,7,"epic","guard","knight","<b>Guard.</b>"],
+  ["Chronometer Dragon",1,6,7,6,"epic","rush","dragon","<b>Rush.</b> Ticks, then bites."],
+  ["The Brass Orrery",1,8,7,10,"legendary","guard","orrery","<b>Guard.</b> The calendar itself."],
+  ["Minute-Hand Fencer",1,3,4,3,"rare","rush","knight","<b>Rush.</b> Always on the minute."],
+  // ZODIAC — balanced, mend, draw
+  ["Pisces Postmistress",2,1,1,2,"common","mend2","fish","<b>Mend 2.</b> Heal your hero."],
+  ["Aries Ram-Rider",2,2,3,2,"common","rush","ram","<b>Rush.</b>"],
+  ["Taurus Parcel-Bull",2,3,3,5,"common","guard","bull","<b>Guard.</b>"],
+  ["Gemini Twins, Postage Due",2,3,4,3,"rare","draw","twins","<b>Draw</b> a card."],
+  ["Cancer Crab-Clerk",2,2,2,5,"common","shield","crab","<b>Shield.</b>"],
+  ["Leo Stamp-Lion",2,4,5,4,"rare","","lion","Roars in first class."],
+  ["Virgo Star-Archivist",2,4,3,5,"rare","mend3","archivist","<b>Mend 3.</b>"],
+  ["Scorpio Night-Sorter",2,5,6,4,"epic","rush","scorpion","<b>Rush.</b>"],
+  ["Sagittarius Sky-Archer",2,5,5,5,"epic","blast2","archer","<b>Blast 2</b> to the rival."],
+  ["Capricorn Summit-Goat",2,6,6,7,"epic","guard","goat","<b>Guard.</b>"],
+  ["Aquarius, Water-Bearer of Stars",2,7,6,9,"legendary","mend4","aquarius","<b>Mend 4.</b> Pours the Milky Way."],
+  // ECLIPSE — dark, blast, shield
+  ["Umbra Intern",3,1,2,1,"common","","moon","First day. Already ominous."],
+  ["Penumbra Pigeon",3,1,1,1,"common","draw","pigeon","<b>Draw</b> a card. Coos in shadow."],
+  ["Corona Cultist",3,2,3,2,"common","blast1","sun","<b>Blast 1</b> to the rival."],
+  ["Shadow-Post Rider",3,3,4,3,"rare","rush","rider","<b>Rush.</b> Rides the shadow's edge."],
+  ["Totality Acolyte",3,3,2,5,"rare","shield","moon","<b>Shield.</b>"],
+  ["Diamond-Ring Fencer",3,4,5,3,"rare","rush","ring","<b>Rush.</b> One bright second."],
+  ["Baily's Beads Broker",3,4,4,5,"epic","draw","beads","<b>Draw</b> a card."],
+  ["Annular Wraith",3,5,6,5,"epic","shield","wraith","<b>Shield.</b> A ring of fire."],
+  ["Saros Cycle Serpent",3,6,7,6,"epic","","serpent","Returns every 18 years."],
+  ["The Long Eclipse",3,8,9,8,"legendary","blast3","eclipse","<b>Blast 3.</b> Noon becomes midnight."],
+  ["Moonshadow Cartographer",3,4,3,6,"rare","mend2","moon","<b>Mend 2.</b> Maps the dark."],
+].map((c, i) => ({ id: i, name: c[0], fam: c[1], cost: c[2], atk: c[3], hp: c[4],
+                   rarity: c[5], keyword: c[6], motif: c[7], text: c[8] }));
+
+/* ---------- CAMPAIGN_LADDER: 3 named rivals, distinct decks / AI / HP ---------- */
+const CAMPAIGN_LADDER = [
+  { name: "Mira the Almanac Keeper", sub: "Rival 1 of 3 · Zodiac & Orrery deck · gentle AI",
+    hp: 24, style: "keeper", energyCap: 6,
+    desc: "Guards the village almanac. Plays Guards, heals, and teaches you the ropes.",
+    deckFams: [2, 1], face: { skin: "#f2c79b", hair: "#5a3a1a", hat: "bun", cloth: "#5b3ea8", extra: "glasses" } },
+  { name: "Captain Voss, Comet Smuggler", sub: "Rival 2 of 3 · Comet & Eclipse deck · aggressive AI",
+    hp: 30, style: "smuggler", energyCap: 8,
+    desc: "Runs un-stamped comet-mail past the solar customs. Rushes your hero, ignores trades.",
+    deckFams: [0, 3], face: { skin: "#d99a68", hair: "#22242e", hat: "captain", cloth: "#0e5a7a", extra: "scar" } },
+  { name: "Regent Aurelia of the Brass Orrery", sub: "Rival 3 of 3 · full-calendar deck · champion AI",
+    hp: 38, style: "regent", energyCap: 10,
+    desc: "Rules the clockwork calendar. Drafts the best card every turn and punishes greed.",
+    deckFams: [1, 2, 3, 0], face: { skin: "#f7d7b0", hair: "#c9a24b", hat: "crown", cloth: "#7a1d3e", extra: "halo" } },
+];
+
+/* ---------- SOLAR_CONDITION: rotating global rule banner ---------- */
+const SOLAR_CONDITIONS = [
+  { name: "SOLAR FLARE", text: "COMETS +1 damage", famBonus: 0 },
+  { name: "RETROGRADE", text: "ORRERY cards cost 1 less", famDiscount: 1 },
+  { name: "ECLIPSE VEIL", text: "ECLIPSE units gain Shield", famShield: 3 },
+  { name: "ZODIAC ASCENDANT", text: "ZODIAC play heals hero 1", famMend: 2 },
+  { name: "PERIHELION SURGE", text: "Both draw an extra card", extraDraw: true },
+];
+
+/* ---------- COMBO_CONJUNCTION meter: x1 / x2 / x3 ---------- */
+const COMBO_CONJUNCTION = { thresholds: [1, 2, 3], bonusPerLevel: 1,
+  label: (n) => "×" + Math.min(3, Math.max(1, n)) };
+
+/* ---------- DRAFT_POOL: pick 1 of 3 between rivals ---------- */
+const DRAFT_POOL = CARD_POOL.filter(c => c.rarity === "epic" || c.rarity === "legendary" || c.rarity === "rare");
+
+/* ---------- seeded RNG (deterministic screenshots) ---------- */
+function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rng = mulberry(20261218);
+const ri = (n) => Math.floor(rng() * n);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = ri(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- layered SVG card art (sky, stars, motif, foreground) ---------- */
+function starDots(seed, w, h, n) { const r = mulberry(seed * 7919 + 13); let s = "";
+  for (let i = 0; i < n; i++) s += `<circle cx="${(r()*w).toFixed(0)}" cy="${(r()*h).toFixed(0)}" r="${(r()*1.6+.6).toFixed(1)}" fill="#fff" opacity="${(.35+r()*.65).toFixed(2)}"/>`;
+  return s; }
+const MOTIF_ART = {
+  comet: (g) => `<path d="M18 78 Q60 40 108 14 L96 34 Q58 58 30 84 Z" fill="${g}" opacity=".55"/><circle cx="104" cy="20" r="13" fill="#eafcff"/><circle cx="100" cy="16" r="4" fill="#bfe9f7"/><path d="M30 84 Q66 48 104 22" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>`,
+  planet: (g) => `<circle cx="70" cy="44" r="24" fill="${g}"/><path d="M46 44 a24 24 0 0 1 48 0" fill="#ffffff33"/><ellipse cx="70" cy="48" rx="44" ry="11" fill="none" stroke="#ffd97a" stroke-width="5" transform="rotate(-14 70 48)"/><circle cx="112" cy="18" r="5" fill="#fff"/>`,
+  moon: (g) => `<circle cx="66" cy="42" r="26" fill="#f4ecd8"/><circle cx="80" cy="34" r="22" fill="#1b2350" opacity=".92"/><circle cx="52" cy="52" r="4" fill="#d8cba4"/><path d="M20 78 l6-14 6 14 M104 78 l6-14 6 14" stroke="${g}" stroke-width="4" fill="none"/>`,
+  sun: (g) => `<circle cx="70" cy="44" r="20" fill="#ffd97a"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${70+Math.cos(a)*25}" y1="${44+Math.sin(a)*25}" x2="${70+Math.cos(a)*37}" y2="${44+Math.sin(a)*37}" stroke="#ffb347" stroke-width="5" stroke-linecap="round"/>`}).join("")}<circle cx="63" cy="40" r="3" fill="#7a4b12"/><circle cx="77" cy="40" r="3" fill="#7a4b12"/><path d="M62 50 Q70 56 78 50" stroke="#7a4b12" stroke-width="3" fill="none"/>`,
+  eclipse: (g) => `<circle cx="70" cy="44" r="21" fill="#0a0f2b" stroke="#ffd97a" stroke-width="3"/>${Array.from({length:16},(_,i)=>{const a=i*Math.PI/8;return `<line x1="${70+Math.cos(a)*25}" y1="${44+Math.sin(a)*25}" x2="${70+Math.cos(a)*(i%2?34:42)}" y2="${44+Math.sin(a)*(i%2?34:42)}" stroke="#fff3b0" stroke-width="3" stroke-linecap="round"/>`}).join("")}`,
+  gear: (g) => `<g fill="${g}">${Array.from({length:8},(_,i)=>`<rect x="63" y="6" width="14" height="18" rx="3" transform="rotate(${i*45} 70 44)"/>`).join("")}<circle cx="70" cy="44" r="26"/><circle cx="70" cy="44" r="12" fill="#1b2350"/></g><circle cx="70" cy="44" r="5" fill="#ffd97a"/>`,
+  orrery: (g) => `<ellipse cx="70" cy="46" rx="52" ry="18" fill="none" stroke="${g}" stroke-width="3"/><ellipse cx="70" cy="46" rx="34" ry="12" fill="none" stroke="#ffd97a" stroke-width="2.5"/><circle cx="70" cy="42" r="11" fill="#ffd97a"/><circle cx="116" cy="38" r="7" fill="${g}"/><circle cx="42" cy="54" r="6" fill="#7ee7ff"/><path d="M70 53 V80 M52 80 H88" stroke="#c9a24b" stroke-width="5"/>`,
+  astrolabe: (g) => `<circle cx="70" cy="46" r="30" fill="none" stroke="${g}" stroke-width="5"/><circle cx="70" cy="46" r="20" fill="none" stroke="#ffd97a" stroke-width="3"/><path d="M70 16 V76 M40 46 H100 M49 25 L91 67" stroke="${g}" stroke-width="3"/><circle cx="70" cy="46" r="5" fill="#ffd97a"/><path d="M70 16 l0-8" stroke="#ffd97a" stroke-width="4"/>`,
+  parcel: (g) => `<rect x="42" y="30" width="56" height="42" rx="5" fill="#c98d4b"/><path d="M42 44 H98 M70 30 V72" stroke="#8a5a24" stroke-width="5"/><rect x="82" y="34" width="13" height="15" fill="#fff3d6" stroke="${g}" stroke-width="2"/><circle cx="88" cy="41" r="4" fill="${g}"/><path d="M20 24 q14 8 22 2 M14 44 q16 6 26 0" stroke="${g}" stroke-width="4" fill="none"/>`,
+  mule: (g) => `<ellipse cx="66" cy="56" rx="30" ry="17" fill="#9a8fa8"/><circle cx="98" cy="40" r="13" fill="#b3a8c4"/><path d="M92 30 l-4-16 M102 29 l3-16" stroke="#b3a8c4" stroke-width="6" stroke-linecap="round"/><rect x="50" y="34" width="26" height="18" rx="3" fill="#c98d4b"/><path d="M48 70 v12 M84 70 v12" stroke="#9a8fa8" stroke-width="7"/><circle cx="102" cy="38" r="2.6" fill="#14142e"/>`,
+  lancer: (g) => `<path d="M28 82 L104 12" stroke="#ffd97a" stroke-width="6" stroke-linecap="round"/><path d="M104 12 l-16 2 8 12 Z" fill="#fff"/><circle cx="52" cy="52" r="15" fill="${g}"/><path d="M40 40 q-14-16-26-14 q12 8 14 20Z" fill="#ff7a59"/>`,
+  tortoise: (g) => `<path d="M28 66 a42 30 0 0 1 84 0 Z" fill="#3f7a4e"/><path d="M46 44 l18 12 18-12 M46 66 l18-10 18 10" stroke="#ffd97a" stroke-width="3" fill="none"/><circle cx="118" cy="60" r="9" fill="#7be495"/><circle cx="121" cy="57" r="2" fill="#123"/><rect x="40" y="66" width="60" height="7" fill="#2e5c3a"/>`,
+  golem: (g) => `<rect x="46" y="34" width="48" height="42" rx="9" fill="${g}"/><circle cx="70" cy="24" r="14" fill="${g}"/><circle cx="64" cy="22" r="3" fill="#ffd97a"/><circle cx="76" cy="22" r="3" fill="#ffd97a"/><circle cx="70" cy="54" r="11" fill="#1b2350"/><path d="M70 46 v8 l6 4" stroke="#ffd97a" stroke-width="3.5" fill="none"/><path d="M46 44 L28 62 M94 44 L112 62" stroke="${g}" stroke-width="11" stroke-linecap="round"/>`,
+  knight: (g) => `<path d="M48 82 V40 a22 22 0 0 1 44 0 V82 Z" fill="#c7cede"/><path d="M70 18 q4-14 18-14 q-6 10-12 16Z" fill="#d6455b"/><rect x="54" y="40" width="32" height="7" fill="#2b3248"/><path d="M70 52 V82" stroke="#8a93ad" stroke-width="4"/><path d="M98 30 l14 44" stroke="#ffd97a" stroke-width="5" stroke-linecap="round"/>`,
+  dragon: (g) => `<path d="M24 66 Q50 26 88 34 Q116 40 112 20 Q128 34 118 52 Q104 76 66 74 Q36 72 24 66Z" fill="${g}"/><path d="M58 40 Q40 12 18 16 Q36 30 40 48Z" fill="#ffb347" opacity=".9"/><circle cx="102" cy="36" r="3.4" fill="#fff"/><path d="M30 68 q-14 8-18 18" stroke="${g}" stroke-width="7" fill="none"/>`,
+  fish: (g) => `<path d="M22 46 Q52 20 88 42 Q112 56 88 68 Q52 88 22 60 Q36 52 22 46Z" fill="${g}"/><path d="M88 42 L116 28 V74 L88 62Z" fill="#ffd97a"/><circle cx="42" cy="48" r="4" fill="#0a0f2b"/><path d="M30 78 q10-8 20 0 q10 8 20 0 q10-8 20 0" stroke="#7ee7ff" stroke-width="4" fill="none"/>`,
+  ram: (g) => `<circle cx="70" cy="48" r="24" fill="#e8e2d2"/><path d="M48 34 a15 15 0 1 1 12 22 M92 34 a15 15 0 1 0-12 22" fill="none" stroke="${g}" stroke-width="8"/><circle cx="61" cy="46" r="3.4" fill="#222"/><circle cx="79" cy="46" r="3.4" fill="#222"/><ellipse cx="70" cy="60" rx="9" ry="7" fill="#cbbfa4"/>`,
+  bull: (g) => `<ellipse cx="70" cy="52" rx="27" ry="24" fill="#8a5a3a"/><path d="M44 36 Q24 30 20 12 M96 36 Q116 30 120 12" stroke="#f4ecd8" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="59" cy="48" r="3.6" fill="#160f08"/><circle cx="81" cy="48" r="3.6" fill="#160f08"/><ellipse cx="70" cy="66" rx="14" ry="9" fill="#c98d7a"/><circle cx="64" cy="66" r="2.6" fill="#5c2e22"/><circle cx="76" cy="66" r="2.6" fill="#5c2e22"/>`,
+  twins: (g) => `<circle cx="50" cy="34" r="13" fill="#f2c79b"/><circle cx="90" cy="34" r="13" fill="#d99a68"/><path d="M34 82 V58 a16 13 0 0 1 32 0 V82Z" fill="${g}"/><path d="M74 82 V58 a16 13 0 0 1 32 0 V82Z" fill="#ffb347"/><path d="M50 12 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#ffd97a"/>`,
+  crab: (g) => `<ellipse cx="70" cy="56" rx="28" ry="19" fill="#d6455b"/><circle cx="30" cy="34" r="13" fill="#d6455b"/><circle cx="110" cy="34" r="13" fill="#d6455b"/><path d="M30 26 l8 8 M110 26 l-8 8" stroke="#7a1d2e" stroke-width="4"/><circle cx="60" cy="42" r="4" fill="#fff"/><circle cx="80" cy="42" r="4" fill="#fff"/><path d="M44 72 l-14 10 M96 72 l14 10" stroke="#d6455b" stroke-width="6"/>`,
+  lion: (g) => `<circle cx="70" cy="46" r="30" fill="#e08a2e"/>${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<circle cx="${70+Math.cos(a)*30}" cy="${46+Math.sin(a)*30}" r="9" fill="#c96a14"/>`}).join("")}<circle cx="70" cy="46" r="21" fill="#f2c79b"/><circle cx="62" cy="42" r="3" fill="#33200a"/><circle cx="78" cy="42" r="3" fill="#33200a"/><path d="M64 54 Q70 59 76 54" stroke="#33200a" stroke-width="3" fill="none"/>`,
+  archivist: (g) => `<rect x="38" y="26" width="52" height="58" rx="5" fill="#f4ecd8"/><path d="M48 40 h32 M48 52 h32 M48 64 h20" stroke="${g}" stroke-width="4"/><path d="M90 26 l22-12-6 24Z" fill="#7ee7ff"/><circle cx="52" cy="32" r="3" fill="#ffd97a"/>`,
+  scorpion: (g) => `<ellipse cx="62" cy="60" rx="28" ry="15" fill="${g}"/><path d="M86 52 Q112 44 106 18" stroke="${g}" stroke-width="9" fill="none"/><path d="M106 18 l12-8-2 15Z" fill="#ff5b5b"/><circle cx="26" cy="44" r="11" fill="${g}"/><circle cx="30" cy="72" r="10" fill="${g}"/><path d="M48 72 l-8 12 M66 74 l-2 12 M82 70 l8 10" stroke="${g}" stroke-width="5"/>`,
+  archer: (g) => `<path d="M46 12 Q86 46 46 82" stroke="#c98d4b" stroke-width="7" fill="none"/><path d="M46 12 L46 82" stroke="#fff" stroke-width="2.5"/><path d="M46 47 H112" stroke="#ffd97a" stroke-width="5"/><path d="M112 47 l-14-7 v14Z" fill="#fff"/><circle cx="46" cy="47" r="6" fill="${g}"/>`,
+  goat: (g) => `<path d="M14 84 L52 34 L78 58 L98 30 L126 84Z" fill="#46539e"/><ellipse cx="70" cy="52" rx="17" ry="20" fill="#e8e2d2"/><path d="M56 38 Q44 20 54 8 M84 38 Q96 20 86 8" stroke="${g}" stroke-width="7" fill="none"/><circle cx="63" cy="50" r="3" fill="#222"/><circle cx="77" cy="50" r="3" fill="#222"/><path d="M64 70 l6 10 6-10" fill="#cbbfa4"/>`,
+  aquarius: (g) => `<path d="M52 14 h36 l-6 34 a12 10 0 0 1-24 0Z" fill="${g}"/><path d="M58 48 q-4 16-16 22 M70 50 v22 M82 48 q4 16 16 22" stroke="#7ee7ff" stroke-width="5" fill="none"/><path d="M18 82 q10-8 20 0 q10 8 20 0 q10-8 20 0 q10-8 20 0 q10-8 20 0" stroke="#7ee7ff" stroke-width="4" fill="none"/>`,
+  pigeon: (g) => `<ellipse cx="64" cy="56" rx="28" ry="18" fill="#9aa7c4"/><circle cx="94" cy="40" r="12" fill="#7e8db0"/><path d="M105 40 l14 4-14 6Z" fill="#ffb347"/><path d="M48 46 Q30 22 12 28 Q30 40 34 56Z" fill="${g}"/><rect x="56" y="60" width="20" height="13" fill="#fff3d6" stroke="#c9a24b" stroke-width="2"/><circle cx="97" cy="37" r="2.6" fill="#10142e"/>`,
+  rider: (g) => `<path d="M20 70 Q52 44 84 56 L112 40 L104 66 Q70 84 34 82Z" fill="#2b2350"/><circle cx="106" cy="34" r="11" fill="#f2c79b"/><path d="M94 30 q12-16 26-8 l-4 10Z" fill="${g}"/><path d="M36 80 l-8 10 M92 74 l10 10" stroke="#2b2350" stroke-width="8"/>`,
+  ring: (g) => `<circle cx="70" cy="56" r="24" fill="none" stroke="#ffd97a" stroke-width="8"/><path d="M70 8 l14 16-14 12-14-12Z" fill="#bfefff" stroke="#fff" stroke-width="2"/><path d="M38 20 l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fff"/>`,
+  beads: (g) => `${[26,48,70,92,112].map((x,i)=>`<circle cx="${x}" cy="${34+Math.abs(i-2)*9}" r="${9-Math.abs(i-2)}" fill="${i%2?"#ffd97a":g}"/>`).join("")}<path d="M16 78 Q70 58 124 78" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`,
+  wraith: (g) => `<path d="M44 84 V42 a26 26 0 0 1 52 0 V84 l-9-10-8 10-9-10-8 10-9-10Z" fill="#241a3e" stroke="${g}" stroke-width="3"/><circle cx="60" cy="44" r="4.5" fill="#ff9ec4"/><circle cx="80" cy="44" r="4.5" fill="#ff9ec4"/><ellipse cx="70" cy="60" rx="6" ry="9" fill="#0a0f2b"/>`,
+  serpent: (g) => `<path d="M18 74 Q44 40 70 62 Q96 84 116 44" stroke="${g}" stroke-width="13" fill="none" stroke-linecap="round"/><circle cx="118" cy="40" r="11" fill="${g}"/><path d="M128 38 l12-4 M128 44 l12 2" stroke="#ff5b5b" stroke-width="3.5"/><circle cx="121" cy="36" r="2.6" fill="#fff"/><path d="M40 52 l6-12 6 12 M76 68 l6-12 6 12" fill="#ffd97a"/>`,
+};
+function cardArt(card) {
+  const fam = FAMILIES[card.fam];
+  return `<svg viewBox="0 0 140 92" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="sky${card.id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${fam.sky[1]}"/><stop offset="1" stop-color="${fam.sky[0]}"/>
+    </linearGradient></defs>
+    <rect width="140" height="92" fill="url(#sky${card.id})"/>
+    ${starDots(card.id + 3, 140, 70, 22)}
+    <circle cx="${18 + (card.id * 37) % 104}" cy="16" r="7" fill="#f4ecd8" opacity=".9"/>
+    ${(MOTIF_ART[card.motif] || MOTIF_ART.comet)(fam.glow)}
+    <path d="M0 92 L0 80 Q36 70 70 79 T140 78 L140 92Z" fill="#0a0f2b" opacity=".85"/>
+    <path d="M104 80 l5-13 5 13 M110 80 v-17" stroke="#ffd97a" stroke-width="2.5" fill="none"/>
+  </svg>`;
+}
+/* ---------- rival / player portraits (distinct SVG faces) ---------- */
+function portraitSVG(face, big) {
+  const hat = {
+    bun: `<circle cx="50" cy="16" r="11" fill="${face.hair}"/><path d="M24 44 a26 24 0 0 1 52 0 l0-8 a26 20 0 0 0-52 0Z" fill="${face.hair}"/>`,
+    captain: `<path d="M22 36 a28 22 0 0 1 56 0Z" fill="#123a52"/><rect x="16" y="34" width="68" height="8" rx="4" fill="#0d2c40"/><circle cx="50" cy="24" r="6" fill="#ffd97a"/>`,
+    crown: `<path d="M28 34 L34 12 L46 26 L50 8 L54 26 L66 12 L72 34Z" fill="#ffd97a" stroke="#a87a1e" stroke-width="2"/><circle cx="50" cy="30" r="4" fill="#d6455b"/>`,
+    cap: `<path d="M24 38 a26 22 0 0 1 52 0Z" fill="#2e9e6b"/><rect x="58" y="34" width="30" height="7" rx="3.5" fill="#237a52"/><circle cx="50" cy="24" r="5" fill="#ffd97a"/>`,
+  }[face.hat] || "";
+  const extra = {
+    glasses: `<circle cx="39" cy="50" r="9" fill="none" stroke="#2b1d08" stroke-width="2.6"/><circle cx="61" cy="50" r="9" fill="none" stroke="#2b1d08" stroke-width="2.6"/><path d="M48 50 h4" stroke="#2b1d08" stroke-width="2.6"/>`,
+    scar: `<path d="M64 40 l7 16" stroke="#a85e4a" stroke-width="3.4" stroke-linecap="round"/><path d="M30 66 q20 10 40 0 l0 12 q-20 8-40 0Z" fill="${face.hair}"/>`,
+    halo: `<ellipse cx="50" cy="14" rx="30" ry="8" fill="none" stroke="#ffd97a" stroke-width="3.4"/><circle cx="20" cy="14" r="4" fill="#ffd97a"/><circle cx="80" cy="14" r="4" fill="#ffd97a"/>`,
+    scarf: `<path d="M28 78 q22 10 44 0 l0 10 q-22 9-44 0Z" fill="#ffb347"/>`,
+  }[face.extra] || "";
+  return `<svg viewBox="0 0 100 100">
+    <rect width="100" height="100" fill="#1b2350"/>${starDots(face.hat.length * 31 + 7, 100, 60, 14)}
+    <path d="M14 100 V86 a36 24 0 0 1 72 0 V100Z" fill="${face.cloth}"/>
+    <path d="M42 84 l8 10 8-10-8-4Z" fill="#f4ecd8"/>
+    <ellipse cx="50" cy="52" rx="25" ry="28" fill="${face.skin}"/>
+    <circle cx="40" cy="50" r="3.2" fill="#221708"/><circle cx="60" cy="50" r="3.2" fill="#221708"/>
+    <path d="M42 66 Q50 72 58 66" stroke="#8a4b2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="33" cy="60" r="4.6" fill="#ff9e9e" opacity=".55"/><circle cx="67" cy="60" r="4.6" fill="#ff9e9e" opacity=".55"/>
+    ${hat}${extra}</svg>`;
+}
+const PLAYER_FACE = { skin: "#eab98c", hair: "#3a2a16", hat: "cap", cloth: "#1d6e5a", extra: "scarf" };
+
+/* ---------- WebAudio SFX (synthesised, no files) ---------- */
+const SFX = { ctx: null,
+  tone(f, d, type, v, slide) { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || "sine"; o.frequency.value = f;
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, this.ctx.currentTime + d);
+    g.gain.setValueAtTime(v || .12, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, this.ctx.currentTime + d);
+    o.connect(g).connect(this.ctx.destination); o.start(); o.stop(this.ctx.currentTime + d); } catch (e) {} },
+  play() { this.tone(520, .14, "triangle", .14, 880); },
+  hit() { this.tone(180, .18, "sawtooth", .13, 70); },
+  draw() { this.tone(740, .09, "sine", .08, 990); },
+  heal() { this.tone(660, .22, "sine", .1, 990); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, .3, "triangle", .13), i * 130)); },
+  lose() { [392, 330, 262].forEach((f, i) => setTimeout(() => this.tone(f, .34, "triangle", .12), i * 170)); },
+};
+
+/* ---------- game state ---------- */
+let uid = 1;
+const G = { screen: "title", rivalIdx: 0, turn: 1, solar: SOLAR_CONDITIONS[0],
+  player: null, rival: null, selected: null, attacker: null, busy: false,
+  cardsPlayedThisTurn: 0, stats: { played: 0, damage: 0, rivalsBeaten: 0 }, draftChoices: [] };
+function mkUnit(card) { return { uid: uid++, card, hp: card.hp, shield: card.keyword === "shield",
+  ready: card.keyword === "rush", justPlayed: true }; }
+function starterDeck() { // 20 cards: two of each common/rare across families, shuffled
+  const pool = CARD_POOL.filter(c => c.rarity === "common" || c.rarity === "rare");
+  return shuffle(pool.slice()).slice(0, 20).map(c => c.id); }
+function rivalDeck(rival) { const pool = CARD_POOL.filter(c => rival.deckFams.includes(c.fam));
+  const deck = []; while (deck.length < 20) deck.push(pool[ri(pool.length)].id); return shuffle(deck); }
+
+function newMatch(rivalIdx, keepDeck) {
+  const rival = CAMPAIGN_LADDER[rivalIdx];
+  G.rivalIdx = rivalIdx; G.turn = 1; G.screen = "table"; G.selected = null; G.attacker = null;
+  G.cardsPlayedThisTurn = 0; G.solar = SOLAR_CONDITIONS[ri(SOLAR_CONDITIONS.length)];
+  G.player = { hp: 30, maxHp: 30, energy: 1, maxEnergy: 1, hand: [], board: [], discard: [],
+               deck: keepDeck ? shuffle(keepDeck.slice()) : starterDeck() };
+  G.rival = { hp: rival.hp, maxHp: rival.hp, energy: 1, maxEnergy: 1, hand: [], board: [],
+              discard: [], deck: rivalDeck(rival) };
+  for (let i = 0; i < 4; i++) { drawCard(G.player); drawCard(G.rival); }
+  log(`<b>${rival.name}</b> accepts your challenge. Deliver that mail!`);
+  log(`☀ Solar Condition: <b>${G.solar.name}</b> — ${G.solar.text}.`);
+  render();
+}
+function drawCard(side) { if (!side.deck.length) { side.hp -= 1; return null; }
+  const c = CARD_POOL[side.deck.pop()]; side.hand.push(c); return c; }
+function effCost(card) { let c = card.cost;
+  if (G.solar.famDiscount === card.fam) c = Math.max(0, c - 1); return c; }
+function comboLevel() { return Math.min(3, Math.max(1, G.cardsPlayedThisTurn)); }
+function comboBonus() { return (comboLevel() - 1) * COMBO_CONJUNCTION.bonusPerLevel; }
+
+/* ---------- HINT_ENGINE: reads the board, suggests a real best move ---------- */
+const HINT_ENGINE = {
+  suggest() {
+    const p = G.player, r = G.rival, hints = [];
+    const playable = p.hand.filter(c => effCost(c) <= p.energy && p.board.length < 5)
+      .sort((a, b) => (b.atk + b.hp) - (a.atk + a.hp));
+    const ready = p.board.filter(u => u.ready);
+    const guards = r.board.filter(u => u.card.keyword === "guard");
+    const lethal = ready.reduce((s, u) => s + u.card.atk + comboBonus(), 0) +
+      playable.filter(c => c.keyword === "rush").reduce((s, c) => s + c.atk, 0);
+    if (!guards.length && lethal >= r.hp)
+      return { text: `★ LETHAL! Your ready units deal ${lethal} — send everything at ${CAMPAIGN_LADDER[G.rivalIdx].name.split(",")[0]}'s face!`, cardId: null };
+    if (playable.length) { const c = playable[0];
+      const why = c.keyword === "guard" && p.hp <= 12 ? "a Guard to protect your hero"
+        : c.keyword === "rush" ? "Rush — it attacks this very turn"
+        : G.cardsPlayedThisTurn >= 1 ? `it raises your Combo Conjunction to ×${Math.min(3, G.cardsPlayedThisTurn + 1)} (+${Math.min(2, G.cardsPlayedThisTurn)} damage on attacks)`
+        : "the biggest body you can afford";
+      hints.push({ text: `▶ Play <b>${c.name}</b> (${effCost(c)}⚡, ${c.atk}/${c.hp}) — ${why}.`, cardId: c.id }); }
+    if (ready.length) { const u = ready.slice().sort((a, b) => b.card.atk - a.card.atk)[0];
+      const target = guards[0] || r.board.slice().sort((a, b) => b.card.atk - a.card.atk)[0];
+      hints.push({ text: target
+        ? `⚔ Attack <b>${target.card.name}</b> (${target.card.atk}/${target.hp}) with <b>${u.card.name}</b> before it hits you again.`
+        : `⚔ Send <b>${u.card.name}</b> (${u.card.atk} ATK) straight at the rival postmaster.`, cardId: null }); }
+    if (!hints.length) return { text: "☾ Nothing strong this turn — end the turn, draw, and let the calendar turn. Your energy grows every round.", cardId: null };
+    return hints[0];
+  }
+};
+
+/* ---------- combat ---------- */
+function dealDamage(side, unit, amount, label) {
+  if (unit) { if (unit.shield && amount > 0) { unit.shield = false;
+      log(`G <b>${unit.card.name}</b>'s Shield absorbs the hit!`); floatNum(unit, "SHIELD", "heal"); return; }
+    unit.hp -= amount; floatNum(unit, "-" + amount);
+    if (unit.hp <= 0) { side.board = side.board.filter(u => u !== unit); side.discard.push(unit.card.id);
+      log(`✕ <b>${unit.card.name}</b> is returned to sender (destroyed).`); } }
+  else { side.hp -= amount; if (side === G.rival) G.stats.damage += amount;
+    floatNum(side === G.rival ? "rival" : "player", "-" + amount); }
+  SFX.hit();
+}
+function playCard(side, card, isPlayer) {
+  const idx = side.hand.indexOf(card); if (idx < 0) return false;
+  side.hand.splice(idx, 1); side.energy -= effCost(card);
+  const unit = mkUnit(card);
+  if (G.solar.famShield === card.fam) unit.shield = true;
+  side.board.push(unit);
+  if (isPlayer) { G.cardsPlayedThisTurn++; G.stats.played++; }
+  log(`${isPlayer ? "✉ You play" : "✉ Rival plays"} <b>${card.name}</b> (${card.atk}/${card.hp}).`);
+  SFX.play();
+  const kw = card.keyword;
+  if (kw.startsWith("blast")) { const n = +kw.slice(5);
+    dealDamage(isPlayer ? G.rival : G.player, null, n); log(`☄ Blast ${n} hits the ${isPlayer ? "rival" : "your hero"}!`); }
+  if (kw === "draw") { drawCard(side); SFX.draw(); }
+  if (kw.startsWith("mend")) { const n = +kw.slice(4); side.hp = Math.min(side.maxHp, side.hp + n);
+    floatNum(isPlayer ? "player" : "rival", "+" + n, "heal"); SFX.heal(); }
+  if (kw === "surge") side.energy += 1;
+  if (G.solar.famMend === card.fam) side.hp = Math.min(side.maxHp, side.hp + 1);
+  return true;
+}
+function attack(attacker, targetUnit, isPlayer) {
+  const atkSide = isPlayer ? G.player : G.rival, defSide = isPlayer ? G.rival : G.player;
+  let dmg = attacker.card.atk + (isPlayer ? comboBonus() : 0);
+  if (G.solar.famBonus === attacker.card.fam) dmg += 1;
+  attacker.ready = false;
+  log(`⚔ <b>${attacker.card.name}</b> attacks ${targetUnit ? "<b>" + targetUnit.card.name + "</b>" : "the postmaster"} for <b>${dmg}</b>${isPlayer && comboBonus() ? " (Combo ×" + comboLevel() + ")" : ""}.`);
+  dealDamage(defSide, targetUnit, dmg);
+  if (targetUnit && targetUnit.hp > 0) dealDamage(atkSide, attacker, targetUnit.card.atk);
+  checkEnd(); render();
+}
+function checkEnd() {
+  if (G.screen !== "table") return;
+  if (G.rival.hp <= 0) { G.stats.rivalsBeaten++;
+    if (G.rivalIdx >= CAMPAIGN_LADDER.length - 1) showEnd(true, true);
+    else showDraft(); }
+  else if (G.player.hp <= 0) showEnd(false, false);
+}
+
+/* ---------- rival AI (style per CAMPAIGN_LADDER entry) ---------- */
+function rivalTurn() {
+  const r = G.rival, p = G.player, style = CAMPAIGN_LADDER[G.rivalIdx].style;
+  r.maxEnergy = Math.min(CAMPAIGN_LADDER[G.rivalIdx].energyCap, r.maxEnergy + (G.turn > 1 ? 1 : 0));
+  r.energy = r.maxEnergy; drawCard(r); if (G.solar.extraDraw) drawCard(r);
+  r.board.forEach(u => u.ready = true);
+  let guard = 0;
+  while (guard++ < 8) { const playable = r.hand.filter(c => effCost(c) <= r.energy && r.board.length < 5)
+      .sort((a, b) => style === "regent" ? (b.atk + b.hp) / (b.cost + 1) - (a.atk + a.hp) / (a.cost + 1)
+                                         : (b.cost - a.cost));
+    if (!playable.length) break;
+    playCard(r, playable[0], false); if (G.screen !== "table") return; }
+  for (const u of r.board.slice()) { if (!u.ready || G.screen !== "table") continue;
+    const guards = p.board.filter(x => x.card.keyword === "guard");
+    let target = null;
+    if (guards.length) target = guards[0];
+    else if (style === "smuggler") target = null;                       // always face
+    else if (style === "regent") { const killable = p.board.filter(x => x.hp <= u.card.atk)
+        .sort((a, b) => b.card.atk - a.card.atk)[0]; target = killable || null; }
+    else { const threat = p.board.slice().sort((a, b) => b.card.atk - a.card.atk)[0];
+      target = (threat && threat.card.atk >= 4) ? threat : null; }
+    attack(u, target, false); }
+  render();
+}
+function endTurn() {
+  if (G.screen !== "table" || G.busy) return;
+  G.busy = true; G.attacker = null; render();
+  setTimeout(() => { rivalTurn();
+    if (G.screen !== "table") { G.busy = false; return; }
+    G.turn++; G.cardsPlayedThisTurn = 0;
+    G.solar = SOLAR_CONDITIONS[(SOLAR_CONDITIONS.indexOf(G.solar) + 1) % SOLAR_CONDITIONS.length];
+    const p = G.player; p.maxEnergy = Math.min(10, p.maxEnergy + 1); p.energy = p.maxEnergy;
+    drawCard(p); if (G.solar.extraDraw) drawCard(p);
+    p.board.forEach(u => { u.ready = true; u.justPlayed = false; });
+    log(`✦ Turn ${G.turn}. ☀ <b>${G.solar.name}</b> — ${G.solar.text}.`);
+    G.busy = false; render(); checkEnd();
+  }, 650);
+}
+
+/* ---------- rendering ---------- */
+const $ = (id) => document.getElementById(id);
+const logLines = [];
+function log(html) { logLines.push(html); if (logLines.length > 7) logLines.shift();
+  $("log-lines").innerHTML = logLines.map(l => `<div>${l}</div>`).join(""); }
+function kwBadges(u) { let b = "";
+  if (u.card.keyword === "guard") b += `<span class="badge-ico" title="Guard">G</span>`;
+  if (u.shield) b += `<span class="badge-ico" title="Shield">✦</span>`;
+  if (u.card.keyword === "rush") b += `<span class="badge-ico" title="Rush">»</span>`;
+  return b ? `<div class="badges">${b}</div>` : ""; }
+function cardHTML(card, cls) { const fam = FAMILIES[card.fam];
+  return `<div class="${cls || "card"} rarity-${card.rarity}" data-card="${card.id}">
+    <div class="chead"><div class="cost">${effCost(card)}</div><div class="cname">${card.name}</div></div>
+    <div class="cart">${cardArt(card)}</div>
+    <div class="cfam"><span class="fam" style="background:${fam.color}">${fam.icon} ${fam.name}</span>
+      <span class="rar">${card.rarity === "legendary" ? "★ " : ""}${card.rarity}</span></div>
+    <div class="ctext">${card.text}</div>
+    <div class="cstats"><div class="stat atk"><span class="ico">⚔</span>${card.atk}<span class="cap">ATK</span></div>
+      <div class="stat hp"><span class="ico">♥</span>${card.hp}<span class="cap">HP</span></div></div></div>`; }
+function unitHTML(u, mine) { const fam = FAMILIES[u.card.fam];
+  const cls = ["unit", "rarity-" + u.card.rarity];
+  if (mine && u.ready && !G.busy) cls.push("ready");
+  if (G.attacker === u) cls.push("attacker");
+  if (!mine && G.attacker) cls.push("targetable");
+  return `<div class="${cls.join(" ")}" data-unit="${u.uid}" title="${u.card.name} — ${fam.name}">
+    ${kwBadges(u)}<div class="uname">${fam.icon} ${u.card.name}</div>
+    <div class="cart">${cardArt(u.card)}</div>
+    <div class="cstats"><div class="stat atk">⚔${u.card.atk + (mine ? comboBonus() : 0)}</div>
+      <div class="stat hp">♥${u.hp}</div></div></div>`; }
+function miniHTML(card) { return `<div class="mini rarity-${card.rarity}" title="${card.name}">
+  <div class="mcost">${effCost(card)}</div><div class="mname">${card.name}</div>
+  <div class="cart">${cardArt(card)}</div>
+  <div class="mstats"><span style="color:#b3540e">⚔${card.atk}</span><span style="color:#b81f3e">♥${card.hp}</span></div></div>`; }
+function floatNum(target, text, kind, keep) {
+  let host = null;
+  if (target === "rival") host = $("rival-portrait");
+  else if (target === "player") host = $("player-portrait");
+  else host = document.querySelector(`[data-unit="${target.uid}"]`);
+  if (!host) return;
+  const el = document.createElement("div");
+  el.className = "dmg-num" + (kind === "heal" ? " heal" : "") + (keep ? " dmg-static" : "");
+  el.textContent = text;
+  const r = host.getBoundingClientRect(), s = $("stage").getBoundingClientRect();
+  const scale = s.width / 1280;
+  el.style.left = ((r.left - s.left) / scale - 10) + "px";
+  el.style.top = ((r.top - s.top) / scale - 16) + "px";
+  $("stage").appendChild(el); if (!keep) setTimeout(() => el.remove(), 1200);
+}
+function render() {
+  if (!G.player) return;
+  const rival = CAMPAIGN_LADDER[G.rivalIdx], p = G.player, r = G.rival;
+  $("rival-portrait").innerHTML = portraitSVG(rival.face);
+  $("player-portrait").innerHTML = portraitSVG(PLAYER_FACE);
+  $("rival-name").textContent = rival.name;
+  $("rival-sub").textContent = rival.sub;
+  $("rival-hp-fill").style.width = Math.max(0, r.hp / r.maxHp * 100) + "%";
+  $("rival-hp-text").textContent = `♥ ${Math.max(0, r.hp)} / ${r.maxHp} HP`;
+  $("player-hp-fill").style.width = Math.max(0, p.hp / p.maxHp * 100) + "%";
+  $("player-hp-text").textContent = `♥ ${Math.max(0, p.hp)} / ${p.maxHp} HP`;
+  $("solar-text").textContent = `${G.solar.name} — ${G.solar.text}`;
+  $("turn-chip").textContent = "TURN " + G.turn;
+  [1, 2, 3].forEach(i => $("pip" + i).className = "pip" + (comboLevel() >= i && G.cardsPlayedThisTurn > 0 ? " on" : ""));
+  $("combo-mult").textContent = "×" + comboLevel();
+  $("energy").innerHTML = "⚡ " + Array.from({ length: p.maxEnergy }, (_, i) =>
+    `<span class="orb${i < p.energy ? " on" : ""}"></span>`).join("") + ` ${p.energy}/${p.maxEnergy}`;
+  $("rival-hand").innerHTML = r.hand.slice(0, 5).map(miniHTML).join("") ||
+    `<div class="mini" style="display:grid;place-items:center;font-size:22px">∅</div>`;
+  $("rival-board").innerHTML = `<span class="board-tag">RIVAL ORBIT</span>` +
+    (r.board.length ? r.board.map(u => unitHTML(u, false)).join("")
+                    : `<div class="empty">— rival orbit empty: strike the postmaster! —</div>`);
+  $("player-board").innerHTML = `<span class="board-tag">YOUR ORBIT</span>` +
+    (p.board.length ? p.board.map(u => unitHTML(u, true)).join("")
+                    : `<div class="empty">— your orbit is empty: play a card from your hand —</div>`);
+  $("hand").innerHTML = p.hand.slice(0, 6).map(c => {
+    const playable = effCost(c) <= p.energy && p.board.length < 5 && !G.busy;
+    let html = cardHTML(c);
+    html = html.replace('class="card', `class="card${playable ? "" : " unplayable"}${G.selected === c ? " selected" : ""}`);
+    return html; }).join("");
+  $("deck-count").textContent = p.deck.length;
+  $("discard-count").textContent = p.discard.length;
+  $("rival-deck-count").textContent = r.deck.length;
+  $("ladder").innerHTML = CAMPAIGN_LADDER.map((rv, i) =>
+    `<div class="ladder-row ${i === G.rivalIdx ? "now" : i < G.rivalIdx ? "done" : ""}">
+       <span>${i + 1}. ${rv.name.split(",")[0]}</span>
+       <span class="tick">${i < G.rivalIdx ? "✅" : i === G.rivalIdx ? "⚔" : "🔒"}</span></div>`).join("");
+  $("prompt").textContent = G.busy ? "Rival is sorting the mail…"
+    : G.attacker ? `⚔ ${G.attacker.card.name} — click a rival unit or the rival portrait!`
+    : p.board.some(u => u.ready) ? "Glowing units can attack — click one, then its target!"
+    : "Play a card, then attack!";
+  $("end-turn").disabled = G.busy || G.screen !== "table";
+  bindTableClicks();
+}
+function bindTableClicks() {
+  document.querySelectorAll("#hand .card").forEach((el, i) => el.onclick = () => {
+    if (G.busy || G.screen !== "table") return;
+    const card = G.player.hand[i]; if (!card) return;
+    if (effCost(card) > G.player.energy) { $("hint-text").innerHTML =
+      `⚡ <b>${card.name}</b> costs ${effCost(card)} energy — you have ${G.player.energy}. End the turn to gain more.`; return; }
+    if (G.player.board.length >= 5) { $("hint-text").textContent = "Your orbit is full (5 units). Attack first!"; return; }
+    playCard(G.player, card, true); G.selected = null; checkEnd(); render(); });
+  document.querySelectorAll("#player-board .unit").forEach(el => el.onclick = () => {
+    const u = G.player.board.find(x => x.uid === +el.dataset.unit);
+    if (!u || G.busy) return;
+    if (!u.ready) { $("hint-text").innerHTML = `☾ <b>${u.card.name}</b> just arrived — it can attack next turn (Rush units attack at once).`; return; }
+    G.attacker = G.attacker === u ? null : u; render(); });
+  document.querySelectorAll("#rival-board .unit").forEach(el => el.onclick = () => {
+    if (!G.attacker || G.busy) return;
+    const target = G.rival.board.find(x => x.uid === +el.dataset.unit);
+    const guards = G.rival.board.filter(x => x.card.keyword === "guard");
+    if (guards.length && target.card.keyword !== "guard") {
+      $("hint-text").innerHTML = `G <b>${guards[0].card.name}</b> is a Guard — you must attack it first!`; return; }
+    const atk = G.attacker; G.attacker = null; attack(atk, target, true); });
+  $("rival-portrait").onclick = () => {
+    if (!G.attacker || G.busy) return;
+    const guards = G.rival.board.filter(x => x.card.keyword === "guard");
+    if (guards.length) { $("hint-text").innerHTML =
+      `G <b>${guards[0].card.name}</b> guards the postmaster — destroy it first!`; return; }
+    const atk = G.attacker; G.attacker = null; attack(atk, null, true); };
+  $("rival-portrait").style.cursor = G.attacker ? "crosshair" : "default";
+  $("rival-portrait").style.boxShadow = G.attacker ? "0 0 0 4px #ff5b5b" : "";
+}
+
+/* ---------- screens: title / draft / victory / defeat / champion ---------- */
+function showTitle() {
+  G.screen = "title";
+  $("ov-draft").classList.remove("show"); $("ov-end").classList.remove("show");
+  $("ov-title").innerHTML = `
+    <div class="game-title">✉ PERIHELION POST</div>
+    <div class="game-sub">Clockwork Calendar Campaign · <b>Combo Conjunctions ×1–×3</b> ·
+      <b>Comet Draft</b> between rivals · rotating <b>Solar Conditions</b>.<br>
+      Deliver comet-mail past three rival postmasters — 44 cards, 4 families, one brass calendar.</div>
+    <div class="ladder-cards">${CAMPAIGN_LADDER.map((rv, i) => `
+      <div class="ladder-card"><div class="step">CAMPAIGN LADDER · RIVAL ${i + 1} / 3</div>
+        <div class="portrait">${portraitSVG(rv.face, true)}</div>
+        <div class="rname">${rv.name}</div><div class="rdesc">${rv.desc}</div>
+        <div class="rhp">♥ ${rv.hp} HP</div></div>`).join("")}</div>
+    <div class="btn-row">
+      <button class="big-btn" id="btn-campaign">✦ START CAMPAIGN</button>
+      <button class="ghost-btn" id="btn-quick">⚡ QUICK MATCH vs Voss</button>
+      <button class="ghost-btn" id="btn-how">? HOW TO PLAY</button>
+    </div>
+    <div class="howto" id="howto" style="display:none">
+      <div class="panel"><h3>✉ PLAY CARDS</h3>Energy ⚡ grows each turn. Click a hand card (or keys 1–5) to put it in your orbit. Blue circle = cost, ⚔ = attack, ♥ = health.</div>
+      <div class="panel"><h3>☄ COMBO CONJUNCTION</h3>Every extra card played in one turn raises the meter: ×2, then ×3 — your units hit harder. Chain cheap cards before attacking!</div>
+      <div class="panel"><h3>☀ SOLAR CONDITION + DRAFT</h3>The banner rule changes each round. Beat a rival to <b>draft 1 of 3</b> rare cards into your deck and mend 8 HP. Guards (G badge) must be attacked first.</div>
+    </div>`;
+  $("ov-title").classList.add("show");
+  $("btn-campaign").onclick = () => { SFX.play(); $("ov-title").classList.remove("show");
+    G.stats = { played: 0, damage: 0, rivalsBeaten: 0 }; newMatch(0); };
+  $("btn-quick").onclick = () => { SFX.play(); $("ov-title").classList.remove("show"); newMatch(1); };
+  $("btn-how").onclick = () => { const h = $("howto");
+    h.style.display = h.style.display === "none" ? "flex" : "none"; };
+}
+function showDraft() {
+  G.screen = "draft"; SFX.win();
+  G.draftChoices = shuffle(DRAFT_POOL.slice()).slice(0, 3);
+  const beaten = CAMPAIGN_LADDER[G.rivalIdx], next = CAMPAIGN_LADDER[G.rivalIdx + 1];
+  $("ov-draft").innerHTML = `
+    <h2>🏆 VICTORY over ${beaten.name.split(",")[0]}!</h2>
+    <div class="game-sub"><b>COMET DRAFT</b> — choose <b>1 of 3</b> cards to add to your deck.
+      You also mend <b>♥ +8</b>. Next on the ladder: <b>${next.name}</b> (♥ ${next.hp}).</div>
+    <div class="draft-row">${G.draftChoices.map(c => cardHTML(c)).join("")}</div>
+    <div class="game-sub" style="font-size:16px">Click a card to draft it · keys 1–3 work too</div>`;
+  $("ov-draft").classList.add("show");
+  document.querySelectorAll("#ov-draft .card").forEach((el, i) => el.onclick = () => pickDraft(i));
+}
+function pickDraft(i) {
+  const card = G.draftChoices[i]; if (!card) return;
+  const deck = G.player.deck.concat(G.player.hand.map(c => c.id),
+    G.player.board.map(u => u.card.id), G.player.discard, [card.id]);
+  log(`✦ Drafted <b>${card.name}</b> into your deck!`);
+  $("ov-draft").classList.remove("show"); SFX.heal();
+  newMatch(G.rivalIdx + 1, deck);
+  G.player.hp = Math.min(G.player.maxHp, G.player.hp + 8); render();
+}
+function showEnd(won, champion) {
+  G.screen = "end"; won ? SFX.win() : SFX.lose();
+  const rival = CAMPAIGN_LADDER[G.rivalIdx];
+  $("ov-end").innerHTML = won ? `
+    <div style="font-size:74px">👑✉☄</div>
+    <h2>CHAMPION OF THE<br>PERIHELION POST!</h2>
+    <div class="game-sub">Regent Aurelia stamps your licence herself. Every comet in the
+      clockwork calendar now carries <b>your</b> postmark.</div>
+    ${statsHTML()}
+    <div class="btn-row"><button class="big-btn" id="btn-again">✦ NEW CAMPAIGN</button>
+    <button class="ghost-btn" id="btn-title">TITLE SCREEN</button></div>` : `
+    <div style="font-size:74px">📭🌑</div>
+    <h2 class="defeat">RETURNED TO SENDER</h2>
+    <div class="game-sub"><b>${rival.name}</b> keeps the route… this time.
+      Draft stronger cards, chain your Combo Conjunction, and mind the Solar Condition.</div>
+    ${statsHTML()}
+    <div class="btn-row"><button class="big-btn" id="btn-retry">↻ RETRY ${rival.name.split(",")[0].toUpperCase()}</button>
+    <button class="ghost-btn" id="btn-title">TITLE SCREEN</button></div>`;
+  $("ov-end").classList.add("show");
+  const again = $("btn-again"), retry = $("btn-retry");
+  if (again) again.onclick = () => { $("ov-end").classList.remove("show");
+    G.stats = { played: 0, damage: 0, rivalsBeaten: 0 }; newMatch(0); };
+  if (retry) retry.onclick = () => { $("ov-end").classList.remove("show"); newMatch(G.rivalIdx); };
+  $("btn-title").onclick = () => { $("ov-end").classList.remove("show"); showTitle(); };
+}
+function statsHTML() { return `<div class="stats-row">
+  <div class="stat-box"><div class="n">${G.stats.rivalsBeaten}/3</div><div class="t">RIVALS BEATEN</div></div>
+  <div class="stat-box"><div class="n">${G.stats.played}</div><div class="t">CARDS PLAYED</div></div>
+  <div class="stat-box"><div class="n">${G.stats.damage}</div><div class="t">DAMAGE DEALT</div></div>
+  <div class="stat-box"><div class="n">${G.turn}</div><div class="t">FINAL TURN</div></div></div>`; }
+
+/* ---------- input: mouse + keyboard ---------- */
+$("hint-btn").onclick = () => { if (G.screen !== "table") return;
+  const h = HINT_ENGINE.suggest(); $("hint-text").innerHTML = "★ " + h.text; SFX.draw();
+  document.querySelectorAll("#hand .card").forEach((el, i) =>
+    el.classList.toggle("hint-glow", !!h.cardId && G.player.hand[i] && G.player.hand[i].id === h.cardId)); };
+$("end-turn").onclick = endTurn;
+document.addEventListener("keydown", (e) => {
+  if (G.screen === "title" && (e.key === "Enter" || e.key === " ")) { $("btn-campaign")?.click(); return; }
+  if (G.screen === "draft" && ["1", "2", "3"].includes(e.key)) { pickDraft(+e.key - 1); return; }
+  if (G.screen !== "table" || G.busy) return;
+  if (e.key === " ") { e.preventDefault(); endTurn(); }
+  else if (e.key.toLowerCase() === "h") $("hint-btn").click();
+  else if (e.key === "Escape") { G.attacker = null; G.selected = null; render(); }
+  else if (["1", "2", "3", "4", "5"].includes(e.key)) {
+    const el = document.querySelectorAll("#hand .card")[+e.key - 1]; if (el) el.click(); }
+});
+
+/* ---------- stage fit + starfield ---------- */
+function fit() { const s = Math.min(innerWidth / 1280, innerHeight / 800);
+  $("stage").style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener("resize", fit);
+$("starfield").innerHTML = starDots(42, 1280, 800, 190) +
+  `<circle cx="1180" cy="90" r="34" fill="#f4ecd8" opacity=".9"/><circle cx="1166" cy="80" r="30" fill="#101736" opacity=".92"/>
+   <ellipse cx="120" cy="700" rx="90" ry="20" fill="none" stroke="#c9a24b" stroke-width="3" opacity=".5" transform="rotate(-16 120 700)"/>
+   <circle cx="120" cy="700" r="30" fill="#5b3ea8" opacity=".65"/>`;
+
+/* ---------- screenshot states (?shot=cover|title|draft|defeat&seed=N) ----------
+   Real renders of this game's own code with a staged, legal board. */
+function stageCover() {
+  rng = mulberry(7); newMatch(1);
+  const byName = (n) => CARD_POOL.find(c => c.name.startsWith(n));
+  G.turn = 6; G.solar = SOLAR_CONDITIONS[0]; G.cardsPlayedThisTurn = 3;
+  G.player.hp = 24; G.player.maxEnergy = 7; G.player.energy = 2;
+  G.rival.hp = 17;
+  G.player.board = ["Sungrazer", "Pendulum", "Leo"].map(n => { const u = mkUnit(byName(n)); u.ready = true; return u; });
+  G.player.board[1].hp = 3;
+  G.rival.board = ["Shadow-Post", "Totality"].map(n => mkUnit(byName(n)));
+  G.rival.board[0].hp = 1;
+  G.player.hand = ["Halley's", "Calendar", "Gemini", "Diamond-Ring", "Great Comet"].map(byName);
+  G.rival.hand = ["Umbra", "Corona", "Annular", "Penumbra"].map(byName);
+  G.player.deck = G.player.deck.slice(0, 11); G.player.discard = [1, 5, 9, 14, 22];
+  G.rival.deck = G.rival.deck.slice(0, 9);
+  logLines.length = 0;
+  log("☄ <b>Sungrazer Scout</b> grazes the sun — Combo Conjunction ×3!");
+  log("⚔ <b>Leo Stamp-Lion</b> mauls <b>Shadow-Post Rider</b> for <b>7</b>.");
+  log("★ Hint Engine: finish the Rider, then strike Voss directly.");
+  render();
+  $("hint-text").innerHTML = "★ ⚔ Attack <b>Shadow-Post Rider</b> (4/1) with <b>Sungrazer Scout</b> — Combo ×3 makes it lethal, then Leo hits Voss for 7!";
+  floatNum(G.rival.board[0], "-7", null, true); floatNum("rival", "-3", null, true);
+}
+function stageDraft() {
+  rng = mulberry(11); newMatch(0); G.stats.rivalsBeaten = 1; G.stats.played = 14; G.stats.damage = 24;
+  const picks = ["Chronometer", "Sagittarius", "Annular"].map(n => CARD_POOL.find(c => c.name.startsWith(n)));
+  showDraft(); G.draftChoices = picks;
+  document.querySelector("#ov-draft .draft-row").innerHTML = picks.map(c => cardHTML(c)).join("");
+  document.querySelectorAll("#ov-draft .card").forEach((el, i) => el.onclick = () => pickDraft(i));
+}
+function stageDefeat() {
+  rng = mulberry(5); newMatch(2); G.turn = 11;
+  G.stats = { played: 23, damage: 31, rivalsBeaten: 2 }; G.player.hp = 0;
+  showEnd(false, false);
+}
+/* ---------- self-test (?autotest=1): title→campaign→play→hint→end turn→draft→defeat ---------- */
+function selfTest() {
+  const out = [];
+  try {
+    showTitle(); out.push("title:" + $("ov-title").classList.contains("show"));
+    $("btn-campaign").click();
+    out.push("table:" + (G.screen === "table" && G.player.hand.length === 4));
+    G.player.energy = 10; const before = G.player.board.length;
+    document.querySelector("#hand .card").click();
+    out.push("play:" + (G.player.board.length === before + 1));
+    $("hint-btn").click(); out.push("hint:" + ($("hint-text").textContent.length > 20));
+    G.rival.hp = 1; G.player.board.forEach(u => u.ready = true);
+    G.rival.board = []; render();
+    document.querySelector("#player-board .unit").click();
+    $("rival-portrait").click();
+    out.push("draft:" + (G.screen === "draft"));
+    pickDraft(0); out.push("nextRival:" + (G.rivalIdx === 1 && G.screen === "table"));
+    G.player.hp = 0; checkEnd(); out.push("defeat:" + (G.screen === "end"));
+    out.push("cards:" + CARD_POOL.length);
+  } catch (err) { out.push("ERROR:" + err.message); }
+  const el = document.createElement("div"); el.id = "autotest-result";
+  el.textContent = "AUTOTEST " + out.join(" ");
+  el.style.cssText = "position:absolute;left:8px;bottom:8px;z-index:99;background:#000;color:#7be495;padding:6px 10px;font-size:15px";
+  $("stage").appendChild(el);
+}
+/* ---------- boot ---------- */
+fit();
+const params = new URLSearchParams(location.search);
+if (params.get("seed")) rng = mulberry(+params.get("seed"));
+const shot = params.get("shot");
+if (shot === "cover" || shot === "play") stageCover();
+else if (shot === "draft") stageDraft();
+else if (shot === "defeat" || shot === "end") stageDefeat();
+else { rng = mulberry(20261218); newMatch(0); showTitle(); }
+if (params.get("autotest")) setTimeout(selfTest, 120);
+</script>
+</body>
+</html>
